@@ -1,0 +1,12 @@
+{
+  "kind": "rule",
+  "name": "Forest Fire",
+  "description": "Varianta deterministă din enunț: FIRE devine EMPTY; TREE devine FIRE dacă are cel puțin un vecin FIRE; EMPTY rămâne EMPTY.",
+  "states": ["EMPTY", "TREE", "FIRE"],
+  "neighborhood": "von_neumann",
+  "boundary": "fixed",
+  "rules": [
+    { "from": "FIRE", "to": "EMPTY" },
+    { "from": "TREE", "to": "FIRE", "when": [{ "count": "FIRE", "op": "gte", "value": 1 }] }
+  ]
+}

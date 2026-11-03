@@ -1,0 +1,6 @@
+{
+  "automaton": "traffic",
+  "generations": 5,
+  "store_intermediate": true,
+  "initial": { "type": "manual", "rows": "..#.##..#." }
+}

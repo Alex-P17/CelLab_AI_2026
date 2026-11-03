@@ -1,0 +1,9 @@
+{
+  "automaton": "game_of_life",
+  "generations": 8,
+  "store_intermediate": true,
+  "initial": {
+    "type": "manual",
+    "rows": [".#......", "..#.....", "###.....", "........", "........", "........"]
+  }
+}

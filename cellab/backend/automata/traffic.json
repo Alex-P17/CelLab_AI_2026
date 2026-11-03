@@ -1,0 +1,8 @@
+{
+  "kind": "table",
+  "name": "Traffic",
+  "description": "Drum circular: o mașină avansează o poziție spre dreapta dacă celula din fața ei e liberă, altfel stă pe loc. Este Rule 184, scris aici ca tabel explicit.",
+  "states": ["EMPTY", "CAR"],
+  "boundary": "wrap",
+  "table": { "111": 1, "110": 0, "101": 1, "100": 1, "011": 1, "010": 0, "001": 0, "000": 0 }
+}

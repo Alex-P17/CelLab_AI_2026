@@ -1,0 +1,6 @@
+{
+  "automaton": "brians_brain",
+  "generations": 4,
+  "store_intermediate": true,
+  "initial": { "type": "manual", "rows": ["..#..", ".#.#.", "....."] }
+}

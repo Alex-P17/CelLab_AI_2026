@@ -1,0 +1,12 @@
+{
+  "kind": "rule",
+  "name": "Game of Life",
+  "description": "O celulă vie supraviețuiește cu 2 sau 3 vecini vii, altfel moare. O celulă moartă cu exact 3 vecini vii devine vie.",
+  "states": ["DEAD", "ALIVE"],
+  "neighborhood": "moore",
+  "boundary": "wrap",
+  "rules": [
+    { "from": "ALIVE", "to": "DEAD",  "when": [{ "count": "ALIVE", "op": "not_in", "value": [2, 3] }] },
+    { "from": "DEAD",  "to": "ALIVE", "when": [{ "count": "ALIVE", "op": "eq", "value": 3 }] }
+  ]
+}

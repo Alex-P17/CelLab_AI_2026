@@ -1,0 +1,8 @@
+{
+  "automaton": "game_of_life",
+  "generations": 30,
+  "store_intermediate": false,
+  "initial": { "type": "random", "weights": { "ALIVE": 0.3 } },
+  "shape": [15, 30],
+  "seed": 42
+}

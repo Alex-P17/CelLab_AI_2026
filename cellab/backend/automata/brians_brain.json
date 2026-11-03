@@ -1,0 +1,13 @@
+{
+  "kind": "rule",
+  "name": "Brian's Brain",
+  "description": "FIRING devine DYING, DYING devine OFF, iar OFF devine FIRING dacă are exact 2 vecini FIRING.",
+  "states": ["OFF", "FIRING", "DYING"],
+  "neighborhood": "moore",
+  "boundary": "wrap",
+  "rules": [
+    { "from": "FIRING", "to": "DYING" },
+    { "from": "DYING",  "to": "OFF" },
+    { "from": "OFF",    "to": "FIRING", "when": [{ "count": "FIRING", "op": "eq", "value": 2 }] }
+  ]
+}

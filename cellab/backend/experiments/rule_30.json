@@ -1,0 +1,6 @@
+{
+  "automaton": "rule_30",
+  "generations": 6,
+  "store_intermediate": true,
+  "initial": { "type": "manual", "rows": "......#......" }
+}

@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Editor
+.idea/
+.vscode/
+
+# Simulările salvate (se generează local)
+backend/results/*
+!backend/results/.gitkeep

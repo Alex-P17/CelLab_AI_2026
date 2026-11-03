@@ -1,0 +1,8 @@
+{
+  "kind": "table",
+  "name": "Rule 30",
+  "description": "Automat elementar 1D. Tabelul din enunț: 111->0 110->0 101->0 100->1 011->1 010->1 001->1 000->0, adică 00011110 în binar = 30.",
+  "states": ["0", "1"],
+  "boundary": "wrap",
+  "rule_number": 30
+}

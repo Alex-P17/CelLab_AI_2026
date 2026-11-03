@@ -1,0 +1,6 @@
+{
+  "automaton": "forest_fire",
+  "generations": 6,
+  "store_intermediate": true,
+  "initial": { "type": "manual", "rows": ["####.", "##.##", ".#*##", "#####"] }
+}
