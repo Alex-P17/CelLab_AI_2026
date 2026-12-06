@@ -23,4 +23,4 @@ uv run cellab resume planor --steps 4
 ```
 Scenariul complet pentru laborator: [[Demonstratia L6]].
 
-Anterior: [[Pas 4 - Salvare si recuperare]]
+Anterior: [[Pas 4 - Salvare si recuperare]] · Următorul: [[Pas 6 - Celelalte automate generale]]

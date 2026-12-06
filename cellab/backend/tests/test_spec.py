@@ -113,3 +113,37 @@ def test_tabel_fara_regula():
 def test_tabel_incomplet():
     with pytest.raises(ValidationError, match="000"):
         parse_automaton({"kind": "table", "name": "x", "table": {"111": 1}})
+
+
+# --------------------------------------------------------------------------- #
+# Extensiile regulilor locale și simbolurile
+# --------------------------------------------------------------------------- #
+def test_kind_pentru_toate_automatele_generale():
+    from cellab.spec import AgentAutomaton, FieldAutomaton
+
+    assert isinstance(load_automaton("sandpile"), FieldAutomaton)
+    assert isinstance(load_automaton("langtons_ant"), AgentAutomaton)
+
+
+def test_comparatie_cu_alta_stare_trebuie_declarata():
+    bad = rule(rules=[{"from": "DEAD", "to": "ALIVE",
+                       "when": [{"count": "ALIVE", "op": "gt", "value": "ZOMBIE"}]}])  # fmt: skip
+    with pytest.raises(ValidationError, match="'ZOMBIE' nu e declarată"):
+        parse_automaton(bad)
+
+
+def test_per_neighbor_fara_probabilitate():
+    bad = rule(rules=[{"from": "DEAD", "to": "ALIVE", "per_neighbor": "ALIVE"}])
+    with pytest.raises(ValidationError, match="doar împreună cu 'probability'"):
+        parse_automaton(bad)
+
+
+def test_probabilitate_in_afara_intervalului():
+    with pytest.raises(ValidationError):
+        parse_automaton(rule(rules=[{"from": "DEAD", "to": "ALIVE", "probability": 1.5}]))
+
+
+@pytest.mark.parametrize("symbols", ["A", "ABC", "AA", "A "])
+def test_simboluri_gresite(symbols):
+    with pytest.raises(ValidationError, match="symbols"):
+        parse_automaton(rule(symbols=symbols))

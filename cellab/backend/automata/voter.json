@@ -1,0 +1,13 @@
+{
+  "kind": "rule",
+  "name": "Voter Model",
+  "description": "Fiecare celulă adoptă opinia majoritară dintre vecini; la egalitate rămâne neschimbată.",
+  "states": ["A", "B"],
+  "symbols": "AB",
+  "neighborhood": "moore",
+  "boundary": "wrap",
+  "rules": [
+    { "from": "A", "to": "B", "when": [{ "count": "B", "op": "gt", "value": "A" }] },
+    { "from": "B", "to": "A", "when": [{ "count": "A", "op": "gt", "value": "B" }] }
+  ]
+}

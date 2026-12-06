@@ -13,17 +13,19 @@ import sys
 from pydantic import ValidationError
 
 from cellab.experiment import EXPERIMENTS_DIR, Run, advance, load_experiment, simulate
-from cellab.grid import SYMBOLS, to_rows
 from cellab.spec import list_automata
 from cellab.storage import list_runs, load_run, save_run
+from cellab.world import legend, population, render
 
 
 def show(run: Run, generations: list[int]) -> None:
-    legend = ", ".join(f"'{SYMBOLS[i]}' = {s}" for i, s in enumerate(run.automaton.states))
-    print(f"Automat: {run.automaton.name} [{run.automaton.kind}]   Legendă: {legend}")
+    a = run.automaton
+    print(f"Automat: {a.name} [{a.kind}]   Legendă: {legend(a)}")
     for g in generations:
-        print(f"--- generația {g} ---")
-        rows = to_rows(run.stored[g])
+        world = run.stored[g]
+        counts = ", ".join(f"{s}: {n}" for s, n in population(world, a).items())
+        print(f"--- generația {g} ---   ({counts})")
+        rows = render(world, a)
         print(rows if isinstance(rows, str) else "\n".join(rows))
 
 
@@ -84,12 +86,20 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+# Valorile lui "kind" (primul element din calea erorii), "type" și "do": Pydantic le
+# pune în calea erorii, dar nu ajută la găsirea greșelii.
+_KINDS = {"rule", "table", "field", "agents"}
+_TAGS = {"manual", "random", "uniform", "turn", "paint", "move", "eat", "reproduce", "set", "die"}
+
+
 def _validation_messages(e: ValidationError) -> list[str]:
     """Mesajele Pydantic, scurte: '<câmp>: <problema>'."""
-    tags = {"rule", "table", "manual", "random"}  # valorile lui "kind" / "type"
     lines = []
     for err in e.errors():
-        field = ".".join(str(p) for p in err["loc"] if p not in tags)
+        loc = list(err["loc"])
+        if loc and loc[0] in _KINDS:
+            loc = loc[1:]
+        field = ".".join(str(p) for p in loc if p not in _TAGS)
         msg = err["msg"].removeprefix("Value error, ")
         lines.append(f"{field}: {msg}" if field else msg)
     return lines

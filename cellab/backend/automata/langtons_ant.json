@@ -1,0 +1,18 @@
+{
+  "kind": "agents",
+  "name": "Langton's Ant",
+  "description": "Pe o celulă albă: furnica se întoarce la dreapta, celula devine neagră, furnica avansează. Pe una neagră: la stânga, celula devine albă, avansează.",
+  "cells": ["WHITE", "BLACK"],
+  "symbols": ".#A",
+  "boundary": "wrap",
+  "agents": {
+    "ANT": {
+      "attributes": { "dir": "N" },
+      "actions": [
+        { "do": "turn",  "dir": "right",  "if": "on(WHITE)", "else": [{ "do": "turn",  "dir": "left" }] },
+        { "do": "paint", "cell": "BLACK", "if": "on(WHITE)", "else": [{ "do": "paint", "cell": "WHITE" }] },
+        { "do": "move",  "to": "forward" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "automaton": "epidemic",
+  "generations": 8,
+  "store_intermediate": true,
+  "initial": {
+    "type": "manual",
+    "rows": [
+      "SSSSSSS",
+      "SSSSSSS",
+      "SS11SSS",
+      "SS1SSSS",
+      "SSSSSSS",
+      "SSSSSSS"
+    ]
+  }
+}

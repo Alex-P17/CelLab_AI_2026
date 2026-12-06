@@ -1,0 +1,13 @@
+{
+  "kind": "agents",
+  "name": "Schelling Segregation",
+  "description": "Un agent e mulțumit dacă cel puțin 40% dintre vecinii ocupați sunt din grupul lui. Un agent nemulțumit se mută într-o celulă goală oarecare.",
+  "cells": ["EMPTY"],
+  "symbols": ".AB",
+  "neighborhood": "moore",
+  "boundary": "wrap",
+  "agents": {
+    "A": { "actions": [{ "do": "move", "to": "anywhere", "if": "count(A) < 0.4 * occupied()" }] },
+    "B": { "actions": [{ "do": "move", "to": "anywhere", "if": "count(B) < 0.4 * occupied()" }] }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "field",
+  "name": "Diffusion",
+  "description": "Valoarea nouă = media dintre celulă și cei 4 vecini. Pe o grilă închisă (wrap) căldura totală se păstrează, deci totul tinde spre aceeași valoare.",
+  "values": "float",
+  "decimals": 2,
+  "neighborhood": "von_neumann",
+  "boundary": "wrap",
+  "formula": "(x + N + S + E + W) / 5"
+}

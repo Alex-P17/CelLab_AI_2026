@@ -4,17 +4,17 @@ tags: [cellab, index]
 # CelLab: documentație (Livrabilul 2)
 
 > [!info] Pe scurt
-> Cele 15 automate din enunț se reduc la **4 automate generale**. Pentru L6 am implementat **două**: *reguli locale* și *tabel 1D*. Orice automat din aceste două categorii se descrie **doar în JSON**, fără cod nou. Vezi [[Clasificarea automatelor]].
+> Cele 15 automate din enunț se reduc la **4 automate generale**: *reguli locale*, *tabel 1D*, *câmpuri numerice* și *agenți*. Toate patru sunt implementate, iar **toate cele 15 exemple** (plus Game of Life) rulează, fiecare descris **doar în JSON**, fără cod nou. Vezi [[Clasificarea automatelor]].
 
 ## Cerințele L6 → unde sunt acoperite
 | Cerința din enunț | Rezolvare | Dovada |
 |---|---|---|
-| Modelarea automatului: **starea lumii** | matrice de indici de stare: [[grid.py]] | [[Teste]] |
-| Modelarea automatului: **regulile** | JSON validat: [[spec.py]], [[Automate JSON]] | `test_spec.py` |
+| Modelarea automatului: **starea lumii** | grilă de stări, grilă de numere sau celule + agenți: [[grid.py]], [[world.py]], [[agents.py]] | [[Teste]] |
+| Modelarea automatului: **regulile** | JSON validat: [[spec.py]], [[formula.py]], [[Automate JSON]] | `test_spec.py`, `test_formula.py` |
 | **Parametrii experimentului** | generații, stare inițială, păstrarea generațiilor intermediare: [[experiment.py]], [[Experimente JSON]] | `test_experiment.py` |
-| **Salvarea și recuperarea stării** | [[storage.py]] | `test_reluare_dupa_salvare_continua_identic` |
-| **Citește generația curentă, aplică regulile, produce generația nouă** | [[engines.py]], [[neighbors.py]] | `test_engines.py` |
-| **Testat pe 2–3 automate** | 2 automate generale, 5 automate concrete | [[Teste]] (74 de teste) |
+| **Salvarea și recuperarea stării** | [[storage.py]] | `test_reluare_identica_pentru_orice_automat` |
+| **Citește generația curentă, aplică regulile, produce generația nouă** | [[engines.py]], [[neighbors.py]], [[agents.py]] | `test_engines.py`, `test_fields.py`, `test_agents.py` |
+| **Testat pe 2–3 automate** | 4 automate generale, 19 automate concrete (toate cele 15 din enunț) | [[Teste]] (200 de teste) |
 
 ## Pași
 1. [[Pas 0 - Instalare]]
@@ -23,6 +23,7 @@ tags: [cellab, index]
 4. [[Pas 3 - Experimentul]]
 5. [[Pas 4 - Salvare si recuperare]]
 6. [[Pas 5 - Linia de comanda si testele]]
+7. [[Pas 6 - Celelalte automate generale]]
 
 ## Concepte și decizii
 - [[Clasificarea automatelor]]: **partea centrală**, cele 15 exemple grupate în 4 automate generale
@@ -34,7 +35,7 @@ tags: [cellab, index]
 - [[Glosar]]
 
 ## Fișiere
-[[pyproject.toml]] · [[spec.py]] · [[grid.py]] · [[neighbors.py]] · [[engines.py]] · [[experiment.py]] · [[storage.py]] · [[cli.py]] · [[Automate JSON]] · [[Experimente JSON]] · [[Teste]]
+[[pyproject.toml]] · [[spec.py]] · [[formula.py]] · [[grid.py]] · [[neighbors.py]] · [[engines.py]] · [[agents.py]] · [[world.py]] · [[experiment.py]] · [[storage.py]] · [[cli.py]] · [[Automate JSON]] · [[Experimente JSON]] · [[Teste]]
 
 ## Ghiduri
 - [[Cum adaug un automat]]

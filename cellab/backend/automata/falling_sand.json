@@ -1,0 +1,15 @@
+{
+  "kind": "agents",
+  "name": "Falling Sand",
+  "description": "Nisipul cade în jos; dacă nu poate, în jos-stânga, apoi în jos-dreapta; altfel rămâne. Apa cade în jos dacă poate, altfel diagonal, altfel curge lateral. Piatra nu se mișcă. Particulele de jos se mișcă primele.",
+  "cells": ["EMPTY"],
+  "symbols": ".s~#",
+  "neighborhood": "moore",
+  "boundary": "fixed",
+  "order": "bottom_up",
+  "agents": {
+    "SAND":  { "actions": [{ "do": "move", "to": ["S", "SW", "SE"] }] },
+    "WATER": { "actions": [{ "do": "move", "to": ["S", ["SW", "SE"], ["W", "E"]] }] },
+    "ROCK":  { "actions": [] }
+  }
+}
