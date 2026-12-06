@@ -1,0 +1,15 @@
+{
+  "kind": "rule",
+  "name": "Cyclic CA",
+  "description": "4 stări în cerc: o celulă în starea x trece în (x + 1) mod 4 dacă cel puțin 2 vecini sunt deja în (x + 1) mod 4; altfel rămâne neschimbată.",
+  "states": ["0", "1", "2", "3"],
+  "symbols": "0123",
+  "neighborhood": "moore",
+  "boundary": "wrap",
+  "rules": [
+    { "from": "0", "to": "1", "when": [{ "count": "1", "op": "gte", "value": 2 }] },
+    { "from": "1", "to": "2", "when": [{ "count": "2", "op": "gte", "value": 2 }] },
+    { "from": "2", "to": "3", "when": [{ "count": "3", "op": "gte", "value": 2 }] },
+    { "from": "3", "to": "0", "when": [{ "count": "0", "op": "gte", "value": 2 }] }
+  ]
+}

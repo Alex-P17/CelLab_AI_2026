@@ -1,0 +1,9 @@
+{
+  "kind": "field",
+  "name": "Sandpile",
+  "description": "Fiecare celulă are un număr de grăunțe. O celulă cu cel puțin 4 se prăbușește: pierde 4 și fiecare vecin (N, S, E, V) primește 1. Toate celulele instabile se prăbușesc simultan; grăunțele care ies din grilă se pierd.",
+  "values": "int",
+  "neighborhood": "von_neumann",
+  "boundary": "fixed",
+  "formula": "x - 4 * (x >= 4) + (N >= 4) + (S >= 4) + (E >= 4) + (W >= 4)"
+}

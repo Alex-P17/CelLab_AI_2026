@@ -170,3 +170,84 @@ def test_automat_nou_doar_din_json():
                    "when": [{"count": "CRYSTAL", "op": "eq", "value": 1}]}],
     })  # fmt: skip
     assert run(crystal, ["...", ".#.", "..."]) == [".#.", "###", ".#."]
+
+
+# --------------------------------------------------------------------------- #
+# Reguli locale: celelalte exemple din enunț
+# --------------------------------------------------------------------------- #
+def run_with(automaton, rows, steps=1, rng=None):
+    symbols = automaton.symbols or None
+    grid = from_rows(rows, symbols) if symbols else from_rows(rows)
+    for _ in range(steps):
+        grid = step(grid, automaton, rng)
+    return to_rows(grid, symbols) if symbols else to_rows(grid)
+
+
+CYCLIC = load_automaton("cyclic")
+VOTER = load_automaton("voter")
+EPIDEMIC = load_automaton("epidemic")
+CRYSTAL = load_automaton("crystal_growth")
+
+
+def test_cyclic_trece_in_starea_urmatoare_cu_2_vecini():
+    assert run_with(CYCLIC, ["000", "011", "000"])[1][1] == "1"  # 2 vecini în 1
+    assert run_with(CYCLIC, ["000", "010", "000"])[0][0] == "0"  # doar 1 vecin în 1
+    assert run_with(CYCLIC, ["300", "300", "000"])[1][1] == "0"  # 3 -> 0 nu e ciclul lui 0
+    assert run_with(CYCLIC, ["000", "030", "000"])[1][1] == "0"  # (3 + 1) mod 4 = 0
+
+
+def test_voter_exemplul_din_enunt_si_egalitatea():
+    assert run_with(VOTER, ["AABA", "BBAA", "ABBB"]) == ["ABBA", "ABBA", "ABBA"]
+    # pe tablă de șah fiecare are 4 A și 4 B: egalitate, nimeni nu se schimbă
+    board = ["ABAB", "BABA", "ABAB", "BABA"]
+    assert run_with(VOTER, board) == board
+
+
+def test_epidemie_infectare_cu_2_vecini_vindecare_dupa_3_generatii():
+    rows = ["SSSSS", "SSSSS", "S1S1S", "SSSSS", "SSSSS"]
+    g1 = run_with(EPIDEMIC, rows)
+    assert g1[2][2] == "1" and g1[1][1] == "S"  # (1,1) are un singur vecin infectat
+    assert run_with(EPIDEMIC, ["S1S", "SSS", "SSS"], 3)[0][1] == "R"
+
+
+def test_crystal_growth_din_enunt():
+    assert run_with(CRYSTAL, ["...", ".#.", "..."]) == [".#.", "###", ".#."]
+
+
+# --------------------------------------------------------------------------- #
+# Reguli cu probabilitate
+# --------------------------------------------------------------------------- #
+def stochastic(probability, per_neighbor=None):
+    rule = {"from": "S", "to": "I", "probability": probability}
+    if per_neighbor:
+        rule["per_neighbor"] = per_neighbor
+    return parse_automaton({"kind": "rule", "name": "T", "states": ["S", "I"],
+                            "neighborhood": "von_neumann", "rules": [rule]})  # fmt: skip
+
+
+def test_probabilitatea_se_respecta_in_medie():
+    grid = step(from_rows(["." * 100] * 100), stochastic(0.3), np.random.default_rng(1))
+    assert 0.28 < grid.mean() < 0.32
+
+
+def test_probabilitate_pe_fiecare_vecin():
+    # un vecin infectat: 0.5; doi vecini: 1 - 0.5^2 = 0.75
+    rows = ["." * 300, "#" * 300, "." * 300, "." * 300, "." * 300, "#" * 300]
+    grid = step(from_rows(rows), stochastic(0.5, "I"), np.random.default_rng(2))
+    # rândul 0 are 2 vecini I (rândurile 1 și 5, cu wrap), rândul 3 nu are niciunul
+    assert 0.70 < grid[0].mean() < 0.80
+    assert grid[3].mean() == 0
+
+
+def test_acelasi_generator_acelasi_rezultat():
+    fire = load_automaton("forest_fire_stochastic")
+    rows = ["#." * 20] * 20
+    a = step(from_rows(rows), fire, np.random.default_rng(7))
+    b = step(from_rows(rows), fire, np.random.default_rng(7))
+    np.testing.assert_array_equal(a, b)
+
+
+def test_incendiu_stocastic_fulgerul_aprinde_copaci():
+    always = parse_automaton({"kind": "rule", "name": "T", "states": ["EMPTY", "TREE", "FIRE"],
+                              "rules": [{"from": "TREE", "to": "FIRE", "probability": 1.0}]})  # fmt: skip
+    assert run(always, ["##", "##"]) == ["**", "**"]

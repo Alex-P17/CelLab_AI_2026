@@ -19,11 +19,17 @@ tags: [cellab, glosar]
 
 **Tor**: forma unei gogoși. Pe o grilă `wrap`, ieși prin dreapta și intri prin stânga.
 
-**Discret**: cu valori separate, numărabile (0/1, OFF/FIRING/DYING). Opusul: **continuu** (orice număr real). Ambele automate generale implementate sunt discrete.
+**Discret**: cu valori separate, numărabile (0/1, OFF/FIRING/DYING). Opusul: **continuu** (orice număr real). Automatele `rule`, `table` și `agents` sunt discrete; câmpurile numerice (`field`) pot fi continue (Diffusion).
 
-**Determinist**: aceeași stare duce **mereu** la aceeași stare următoare. Toate automatele din proiect sunt deterministe.
+**Determinist**: aceeași stare duce **mereu** la aceeași stare următoare (Game of Life, Rule 30, Sandpile, Langton's Ant).
 
-**Stocastic**: regulile conțin întâmplare (de exemplu, „un copac ia foc cu probabilitatea q”). Nu e inclus în L6.
+**Stocastic**: regulile conțin întâmplare (de exemplu, „un copac ia foc cu probabilitatea q”): `"probability"` la reguli și acțiuni, mișcările „la întâmplare” ale agenților. Cu același seed, rezultatul e același.
+
+**Agent**: o entitate care se mută pe grilă și are atribute proprii (direcție, energie, viteză). Vezi [[agents.py]].
+
+**Câmp numeric**: o grilă în care fiecare celulă conține un număr, iar valoarea nouă se calculează cu o formulă. Vezi [[formula.py]].
+
+**Formulă**: o expresie ca `(x + N + S + E + W) / 5`, scrisă în JSON și verificată la încărcare. Vezi [[formula.py]].
 
 **Seed**: numărul de pornire al generatorului de numere aleatoare. Același seed produce aceeași grilă aleatoare.
 

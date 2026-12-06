@@ -19,5 +19,5 @@ fisier: backend/src/cellab/neighbors.py
 
 ## Decizii
 - **Bordarea se face pe grila de stări**, înainte de comparație. La `fixed`, în afara grilei e starea 0 (DEAD, EMPTY), deci, dacă numărăm vecinii în starea 0, celulele din afară se numără corect.
-- **Separat de [[engines.py]]**, pentru că `pad` e folosit de ambele automate generale. O regulă de margine nouă se adaugă aici o singură dată.
+- **Separat de [[engines.py]]**, pentru că `pad` e folosit de toate automatele generale cu grilă; `shifted` dă valorile vecinilor pe direcții (`N`, `NE`, …) pentru formulele câmpurilor, iar `VECTORS_2D` / `VECTORS_1D` sunt folosite de agenți. O regulă de margine nouă se adaugă aici o singură dată.
 - **Vectorizat**, fără bucle pe celule.

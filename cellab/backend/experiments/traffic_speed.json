@@ -1,0 +1,15 @@
+{
+  "automaton": "traffic_speed",
+  "generations": 15,
+  "store_intermediate": true,
+  "initial": {
+    "type": "random",
+    "weights": {
+      "CAR": 0.25
+    }
+  },
+  "shape": [
+    60
+  ],
+  "seed": 2
+}

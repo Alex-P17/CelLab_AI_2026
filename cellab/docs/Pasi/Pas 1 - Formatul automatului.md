@@ -6,7 +6,7 @@ tags: [cellab, pas]
 **Cerința L6 acoperită:** *modelarea automatului: stările și regulile.*
 
 ## Ce am făcut
-1. Am grupat cele 15 exemple din enunț în 4 automate generale și am ales două pentru L6. Vezi [[Clasificarea automatelor]].
+1. Am grupat cele 15 exemple din enunț în 4 automate generale și am început cu două. Vezi [[Clasificarea automatelor]]. (Celelalte două: [[Pas 6 - Celelalte automate generale]].)
 2. Am definit formatul JSON pentru cele două, în [[spec.py]]:
    - **reguli locale**: `states`, `neighborhood`, `boundary`, `rules` (din starea X în starea Y, dacă vecinii îndeplinesc o condiție);
    - **tabel 1D**: `states` (2), `boundary`, `rule_number` sau `table`.

@@ -1,0 +1,11 @@
+{
+  "kind": "rule",
+  "name": "Crystal Growth",
+  "description": "O celulă goală devine cristal dacă are exact 1 vecin cristal. Alte variante din enunț: \"gte\" 1 sau \"eq\" 2.",
+  "states": ["EMPTY", "CRYSTAL"],
+  "neighborhood": "von_neumann",
+  "boundary": "fixed",
+  "rules": [
+    { "from": "EMPTY", "to": "CRYSTAL", "when": [{ "count": "CRYSTAL", "op": "eq", "value": 1 }] }
+  ]
+}

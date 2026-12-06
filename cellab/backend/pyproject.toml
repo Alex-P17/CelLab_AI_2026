@@ -16,6 +16,12 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.5",
 ]
+ml = [
+    "torch>=2.15.0",
+]
+
+[tool.uv]
+default-groups = ["dev", "ml"]  # `uv sync` instalează și PyTorch (Livrabilul 3)
 
 [build-system]
 requires = ["hatchling"]

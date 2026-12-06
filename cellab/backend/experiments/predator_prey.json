@@ -1,0 +1,17 @@
+{
+  "automaton": "predator_prey",
+  "generations": 30,
+  "store_intermediate": false,
+  "initial": {
+    "type": "random",
+    "weights": {
+      "RABBIT": 0.2,
+      "FOX": 0.01
+    }
+  },
+  "shape": [
+    25,
+    50
+  ],
+  "seed": 5
+}

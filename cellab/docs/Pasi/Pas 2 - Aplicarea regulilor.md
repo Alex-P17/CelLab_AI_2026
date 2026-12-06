@@ -11,7 +11,7 @@ tags: [cellab, pas]
 3. [[engines.py]]:
    - `step_rule`: aplică regulile locale din JSON;
    - `step_table`: aplică tabelul 1D;
-   - `step(grid, automaton)`: alege funcția după `kind`.
+   - `step(grid, automaton)`: alege funcția după `kind`. (Ulterior și `step_field`, `step_agents`: [[Pas 6 - Celelalte automate generale]].)
 4. Teste cu **rezultate cunoscute dinainte** (`test_engines.py`).
 
 ## Decizii

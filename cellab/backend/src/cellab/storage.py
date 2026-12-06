@@ -6,7 +6,11 @@ O simulare se salvează într-un singur fișier JSON, în results/<nume>.json:
   "experiment": { ... },          parametrii (inclusiv seed-ul, dacă e cazul)
   "generation": 8,                generația curentă
   "generations": {"0": [".#...", ...], "8": [...]}   generațiile păstrate, ca text
+  "rng": { ... }                  starea generatorului de numere aleatoare, ca o
+                                  simulare cu probabilități să continue identic
 }
+La câmpurile numerice, o generație e o listă de rânduri de numere ("0 1 2"); la
+agenți, {"cells": [...], "agents": [{"species": "FOX", "pos": [2, 3], "energy": 4}, ...]}.
 """
 
 from __future__ import annotations
@@ -14,9 +18,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
+
 from cellab.experiment import Experiment, Run
-from cellab.grid import from_rows, to_rows
 from cellab.spec import dump_automaton, parse_automaton
+from cellab.world import decode, encode
 
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "results"
 
@@ -36,7 +42,10 @@ def save_run(run: Run, name_or_path: str | Path) -> Path:
         "automaton": dump_automaton(run.automaton),
         "experiment": run.experiment.model_dump(mode="json"),
         "generation": run.generation,
-        "generations": {str(g): to_rows(grid) for g, grid in sorted(run.stored.items())},
+        "generations": {
+            str(g): encode(world, run.automaton) for g, world in sorted(run.stored.items())
+        },
+        "rng": run.rng.bit_generator.state,
     }
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return path
@@ -50,11 +59,14 @@ def load_run(name_or_path: str | Path) -> Run:
 
     automaton = parse_automaton(data["automaton"])  # validate din nou
     experiment = Experiment.model_validate(data["experiment"])
-    stored = {int(g): from_rows(rows) for g, rows in data["generations"].items()}
+    stored = {int(g): decode(world, automaton) for g, world in data["generations"].items()}
     generation = data["generation"]
     if generation not in stored:
         raise ValueError("fișier inconsistent: generația curentă lipsește")
-    return Run(automaton, experiment, generation, current=stored[generation], stored=stored)
+    rng = np.random.default_rng(experiment.seed)
+    if "rng" in data:
+        rng.bit_generator.state = data["rng"]
+    return Run(automaton, experiment, generation, stored[generation], stored, rng)
 
 
 def list_runs() -> list[str]:

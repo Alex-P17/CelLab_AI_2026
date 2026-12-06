@@ -1,0 +1,13 @@
+{
+  "automaton": "voter",
+  "generations": 3,
+  "store_intermediate": true,
+  "initial": {
+    "type": "manual",
+    "rows": [
+      "AABA",
+      "BBAA",
+      "ABBB"
+    ]
+  }
+}

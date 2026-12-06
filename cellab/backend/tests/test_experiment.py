@@ -125,3 +125,44 @@ def test_automat_inexistent():
 def test_experiment_inexistent():
     with pytest.raises(ValueError, match="nu există"):
         load_experiment("nu_exista")
+
+
+# --------------------------------------------------------------------------- #
+# Câmpuri numerice și agenți
+# --------------------------------------------------------------------------- #
+def test_uniform_pentru_campuri():
+    run = start(experiment(automaton="sandpile", initial={"type": "uniform", "low": 0, "high": 3},
+                           shape=[20, 20], seed=1))  # fmt: skip
+    assert run.current.min() >= 0 and run.current.max() <= 3
+    assert run.current.dtype.kind == "i"
+
+
+def test_random_pentru_camp_e_respins():
+    with pytest.raises(ValueError, match="uniform"):
+        start(experiment(automaton="sandpile", **RANDOM))
+
+
+def test_uniform_pentru_automat_cu_stari_e_respins():
+    with pytest.raises(ValueError, match="doar pentru câmpuri"):
+        start(experiment(initial={"type": "uniform", "low": 0, "high": 1}, shape=[5, 5]))
+
+
+def test_random_cu_agenti():
+    run = start(experiment(automaton="predator_prey", shape=[30, 30], seed=1,
+                           initial={"type": "random", "weights": {"RABBIT": 0.1, "FOX": 0.1}}))  # fmt: skip
+    species = [a.species for a in run.current.agents]
+    assert 60 < species.count("RABBIT") < 120 and 60 < species.count("FOX") < 120
+
+
+def test_agentii_1d_si_2d():
+    assert start(experiment(automaton="traffic_speed", initial={"type": "manual",
+                                                                "rows": "C..C"})).current.ndim == 1  # fmt: skip
+    assert start(experiment(automaton="langtons_ant", initial={"type": "manual",
+                                                               "rows": [".A", ".."]})).current.ndim == 2  # fmt: skip
+
+
+def test_simbolurile_automatului():
+    run = start(experiment(automaton="voter", initial={"type": "manual", "rows": ["AB", "BA"]}))
+    assert run.current.tolist() == [[0, 1], [1, 0]]
+    with pytest.raises(ValueError, match="inexistentă"):
+        start(experiment(automaton="voter", initial={"type": "manual", "rows": ["A.", "BA"]}))

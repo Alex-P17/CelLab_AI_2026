@@ -1,0 +1,17 @@
+{
+  "automaton": "forest_fire_stochastic",
+  "generations": 20,
+  "store_intermediate": false,
+  "initial": {
+    "type": "random",
+    "weights": {
+      "TREE": 0.6,
+      "FIRE": 0.01
+    }
+  },
+  "shape": [
+    20,
+    40
+  ],
+  "seed": 1
+}

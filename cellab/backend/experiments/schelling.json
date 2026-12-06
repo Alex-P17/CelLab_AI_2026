@@ -1,0 +1,17 @@
+{
+  "automaton": "schelling",
+  "generations": 15,
+  "store_intermediate": false,
+  "initial": {
+    "type": "random",
+    "weights": {
+      "A": 0.4,
+      "B": 0.4
+    }
+  },
+  "shape": [
+    20,
+    40
+  ],
+  "seed": 6
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "agents",
+  "name": "Traffic cu viteze (Nagel-Schreckenberg)",
+  "description": "Drum circular. Fiecare mașină are o viteză 0..5: accelerează cu 1, încetinește ca să nu ajungă în mașina din față, frânează aleator cu probabilitatea 0.3, apoi avansează atâtea celule cât e viteza.",
+  "cells": ["EMPTY"],
+  "symbols": ".C",
+  "boundary": "wrap",
+  "agents": {
+    "CAR": {
+      "attributes": { "dir": "E", "speed": 0 },
+      "actions": [
+        { "do": "set",  "attr": "speed", "value": "min(speed + 1, 5)" },
+        { "do": "set",  "attr": "speed", "value": "min(speed, gap())" },
+        { "do": "set",  "attr": "speed", "value": "max(speed - 1, 0)", "probability": 0.3 },
+        { "do": "move", "to": "forward", "steps": "speed" }
+      ]
+    }
+  }
+}

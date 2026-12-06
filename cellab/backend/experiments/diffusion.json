@@ -1,0 +1,13 @@
+{
+  "automaton": "diffusion",
+  "generations": 10,
+  "store_intermediate": true,
+  "initial": {
+    "type": "manual",
+    "rows": [
+      "0 0 0",
+      "0 100 0",
+      "0 0 0"
+    ]
+  }
+}

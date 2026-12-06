@@ -1,0 +1,33 @@
+{
+  "kind": "agents",
+  "name": "Artificial Ecosystem",
+  "description": "Iarba crește pe un loc gol cu probabilitatea 0.1 dacă are iarbă alături (0.002 altfel). Iepurii mănâncă iarbă (+3 energie), vulpile mănâncă iepuri (+5); altfel se mută la întâmplare. Fiecare generație costă 1 energie; la 0 mor. Peste un prag de energie se înmulțesc: puiul apare pe o celulă cu iarbă oarecare.",
+  "cells": ["EMPTY", "GRASS"],
+  "symbols": ".gRF",
+  "neighborhood": "moore",
+  "boundary": "wrap",
+  "cell_rules": [
+    { "from": "EMPTY", "to": "GRASS", "when": [{ "count": "GRASS", "op": "gte", "value": 1 }], "probability": 0.1 },
+    { "from": "EMPTY", "to": "GRASS", "probability": 0.002 }
+  ],
+  "agents": {
+    "RABBIT": {
+      "attributes": { "energy": 4 },
+      "actions": [
+        { "do": "eat", "food": "GRASS", "gain": { "energy": 3 }, "else": [{ "do": "move", "to": "neighbor" }] },
+        { "do": "set", "attr": "energy", "value": "energy - 1" },
+        { "do": "reproduce", "where": "anywhere", "onto": ["GRASS"], "if": "energy > 8", "cost": { "energy": 4 } },
+        { "do": "die", "if": "energy <= 0" }
+      ]
+    },
+    "FOX": {
+      "attributes": { "energy": 8 },
+      "actions": [
+        { "do": "eat", "food": "RABBIT", "gain": { "energy": 5 }, "else": [{ "do": "move", "to": "neighbor" }] },
+        { "do": "set", "attr": "energy", "value": "energy - 1" },
+        { "do": "reproduce", "where": "anywhere", "onto": ["GRASS"], "if": "energy > 12", "cost": { "energy": 6 } },
+        { "do": "die", "if": "energy <= 0" }
+      ]
+    }
+  }
+}

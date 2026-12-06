@@ -1,0 +1,13 @@
+{
+  "automaton": "sandpile",
+  "generations": 3,
+  "store_intermediate": true,
+  "initial": {
+    "type": "manual",
+    "rows": [
+      "0 1 2",
+      "2 8 1",
+      "1 2 0"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "agents",
+  "name": "Predator-Prey",
+  "description": "Iepurele se mută într-o celulă vecină liberă și se înmulțește o dată la 3 generații. Vulpea mănâncă un iepure vecin (energie +2) sau, dacă nu are, se mută la întâmplare; pierde 1 energie pe generație și moare la 0. În plus față de enunț: vulpea se înmulțește când are energie cel puțin 12 (costă 6), altfel vulpile ar dispărea mereu. Pe o grilă mică, populațiile cresc, apoi una dintre ele se stinge.",
+  "cells": ["EMPTY"],
+  "symbols": ".RF",
+  "neighborhood": "moore",
+  "boundary": "wrap",
+  "agents": {
+    "RABBIT": {
+      "attributes": { "age": 0 },
+      "actions": [
+        { "do": "set", "attr": "age", "value": "age + 1" },
+        { "do": "move", "to": "neighbor" },
+        { "do": "reproduce", "where": "neighbor", "if": "age % 3 == 0" }
+      ]
+    },
+    "FOX": {
+      "attributes": { "energy": 6 },
+      "actions": [
+        { "do": "eat", "food": "RABBIT", "gain": { "energy": 2 }, "else": [{ "do": "move", "to": "neighbor" }] },
+        { "do": "set", "attr": "energy", "value": "energy - 1" },
+        { "do": "reproduce", "where": "neighbor", "if": "energy >= 12", "cost": { "energy": 6 } },
+        { "do": "die", "if": "energy <= 0" }
+      ]
+    }
+  }
+}

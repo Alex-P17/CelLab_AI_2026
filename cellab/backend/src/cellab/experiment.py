@@ -23,9 +23,9 @@ from typing import Annotated, Literal
 import numpy as np
 from pydantic import Field, model_validator
 
-from cellab.engines import step
-from cellab.grid import Grid, from_rows
-from cellab.spec import Automaton, Strict, load_automaton
+from cellab.engines import World, step
+from cellab.spec import Automaton, FieldAutomaton, Strict, load_automaton
+from cellab.world import check_dimensions, from_index_grid, parse, states_of
 
 EXPERIMENTS_DIR = Path(__file__).resolve().parents[2] / "experiments"
 
@@ -34,7 +34,8 @@ EXPERIMENTS_DIR = Path(__file__).resolve().parents[2] / "experiments"
 # Parametri
 # --------------------------------------------------------------------------- #
 class ManualInit(Strict):
-    """Starea inițială scrisă explicit: '.' = starea 0, '#' = 1, '*' = 2 ..."""
+    """Starea inițială scrisă explicit: '.' = starea 0, '#' = 1, '*' = 2 ...
+    (sau simbolurile automatului); la câmpuri numerice: "0 1 2"."""
 
     type: Literal["manual"]
     rows: list[str] | str
@@ -56,25 +57,43 @@ class RandomInit(Strict):
         return self
 
 
+class UniformInit(Strict):
+    """Câmpuri numerice: fiecare celulă primește un număr aleator între `low` și `high`."""
+
+    type: Literal["uniform"]
+    low: float
+    high: float
+
+    @model_validator(mode="after")
+    def _check(self) -> UniformInit:
+        if self.low > self.high:
+            raise ValueError("'low' trebuie să fie cel mult 'high'")
+        return self
+
+
 class Experiment(Strict):
     automaton: str = Field(description="numele fișierului din automata/, fără .json")
     generations: int = Field(ge=0)
     store_intermediate: bool = True
-    initial: Annotated[ManualInit | RandomInit, Field(discriminator="type")]
+    initial: Annotated[ManualInit | RandomInit | UniformInit, Field(discriminator="type")]
     shape: list[int] | None = Field(
-        default=None, description="[lungime] sau [rânduri, coloane]; doar pentru 'random'"
+        default=None, description="[lungime] sau [rânduri, coloane]; pentru 'random' / 'uniform'"
     )
     seed: int | None = Field(
-        default=None, description="pentru 'random'; dacă lipsește, se alege unul și se salvează"
+        default=None,
+        description="starea inițială aleatoare și regulile cu probabilitate; "
+        "dacă lipsește, se alege unul și se salvează",
     )
 
     @model_validator(mode="after")
     def _check(self) -> Experiment:
-        if isinstance(self.initial, RandomInit):
-            if not self.shape or not 1 <= len(self.shape) <= 2 or min(self.shape) < 1:
-                raise ValueError("'random' cere 'shape': [lungime] sau [rânduri, coloane]")
-        elif self.shape is not None or self.seed is not None:
-            raise ValueError("'shape' și 'seed' se folosesc doar cu 'random'")
+        if isinstance(self.initial, ManualInit):
+            if self.shape is not None:
+                raise ValueError("'shape' se folosește doar cu 'random' / 'uniform'")
+        elif not self.shape or not 1 <= len(self.shape) <= 2 or min(self.shape) < 1:
+            raise ValueError(
+                f"'{self.initial.type}' cere 'shape': [lungime] sau [rânduri, coloane]"
+            )
         return self
 
 
@@ -91,26 +110,37 @@ def load_experiment(name_or_path: str | Path) -> Experiment:
 # --------------------------------------------------------------------------- #
 # Starea inițială
 # --------------------------------------------------------------------------- #
-def initial_grid(automaton: Automaton, experiment: Experiment) -> Grid:
+def initial_world(automaton: Automaton, experiment: Experiment, rng: np.random.Generator) -> World:
     init = experiment.initial
+    is_field = isinstance(automaton, FieldAutomaton)
     if isinstance(init, ManualInit):
-        grid = from_rows(init.rows)
-        if grid.max() >= len(automaton.states):
-            raise ValueError(f"grila folosește o stare inexistentă; stări: {automaton.states}")
-    else:
-        probs = np.zeros(len(automaton.states))
-        for name, p in init.weights.items():
-            if name not in automaton.states:
-                raise ValueError(f"starea '{name}' nu există; stări: {automaton.states}")
-            probs[automaton.states.index(name)] = p
-        probs[0] += 1 - probs.sum()
-        rng = np.random.default_rng(experiment.seed)
-        grid = rng.choice(len(automaton.states), size=experiment.shape, p=probs).astype(np.int32)
+        return parse(init.rows, automaton)
 
-    expected = 1 if automaton.kind == "table" else 2
-    if grid.ndim != expected:
-        raise ValueError(f"automatele '{automaton.kind}' cer o grilă {expected}D")
-    return grid
+    if isinstance(init, UniformInit):
+        if not is_field:
+            raise ValueError("'uniform' se folosește doar pentru câmpuri numerice ('field')")
+        if automaton.values == "int":
+            world = rng.integers(int(init.low), int(init.high) + 1, size=experiment.shape)
+        else:
+            world = rng.uniform(init.low, init.high, size=experiment.shape)
+            if automaton.decimals is not None:
+                world = np.round(world, automaton.decimals)
+        check_dimensions(world, automaton)
+        return world
+
+    if is_field:
+        raise ValueError("câmpurile numerice folosesc 'uniform' sau 'manual', nu 'random'")
+    states = states_of(automaton)
+    probs = np.zeros(len(states))
+    for name, p in init.weights.items():
+        if name not in states:
+            raise ValueError(f"starea '{name}' nu există; stări: {states}")
+        probs[states.index(name)] = p
+    probs[0] += 1 - probs.sum()
+    grid = rng.choice(len(states), size=experiment.shape, p=probs).astype(np.int32)
+    world = from_index_grid(grid, automaton)
+    check_dimensions(world, automaton)
+    return world
 
 
 # --------------------------------------------------------------------------- #
@@ -123,18 +153,20 @@ class Run:
     automaton: Automaton
     experiment: Experiment
     generation: int  # numărul generației curente (0 = starea inițială)
-    current: Grid  # generația curentă
-    stored: dict[int, Grid]  # generațiile păstrate: {număr: grilă}
+    current: World  # generația curentă
+    stored: dict[int, World]  # generațiile păstrate: {număr: lume}
+    rng: np.random.Generator  # numerele aleatoare: se salvează, ca reluarea să fie identică
 
 
 def start(experiment: Experiment, automaton: Automaton | None = None) -> Run:
     """Creează generația 0."""
     automaton = automaton or load_automaton(experiment.automaton)
-    if isinstance(experiment.initial, RandomInit) and experiment.seed is None:
+    if experiment.seed is None:
         # Alegem un seed și îl păstrăm, ca simularea să poată fi reprodusă.
         experiment = experiment.model_copy(update={"seed": secrets.randbelow(2**31)})
-    grid = initial_grid(automaton, experiment)
-    return Run(automaton, experiment, generation=0, current=grid, stored={0: grid})
+    rng = np.random.default_rng(experiment.seed)
+    world = initial_world(automaton, experiment, rng)
+    return Run(automaton, experiment, generation=0, current=world, stored={0: world}, rng=rng)
 
 
 def advance(run: Run, steps: int) -> Run:
@@ -144,7 +176,7 @@ def advance(run: Run, steps: int) -> Run:
     for _ in range(steps):
         if not run.experiment.store_intermediate and run.generation > 0:
             del run.stored[run.generation]  # păstrăm doar prima și ultima generație
-        run.current = step(run.current, run.automaton)
+        run.current = step(run.current, run.automaton, run.rng)
         run.generation += 1
         run.stored[run.generation] = run.current
     return run

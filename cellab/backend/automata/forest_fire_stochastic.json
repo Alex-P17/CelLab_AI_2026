@@ -1,0 +1,15 @@
+{
+  "kind": "rule",
+  "name": "Forest Fire (stocastic)",
+  "description": "Extensia din enunț: pe lângă regulile deterministe, un loc gol devine copac cu probabilitatea p = 0.05, iar un copac ia foc spontan (fulger) cu probabilitatea q = 0.001.",
+  "states": ["EMPTY", "TREE", "FIRE"],
+  "symbols": ".TF",
+  "neighborhood": "von_neumann",
+  "boundary": "wrap",
+  "rules": [
+    { "from": "FIRE",  "to": "EMPTY" },
+    { "from": "TREE",  "to": "FIRE", "when": [{ "count": "FIRE", "op": "gte", "value": 1 }] },
+    { "from": "TREE",  "to": "FIRE", "probability": 0.001 },
+    { "from": "EMPTY", "to": "TREE", "probability": 0.05 }
+  ]
+}
