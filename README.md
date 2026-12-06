@@ -13,6 +13,8 @@ Cele 15 exemple din enunț au fost grupate în **4 automate generale** (vezi [`c
 
 Un automat nou se adaugă **doar printr-un fișier JSON**, fără cod.
 
+**Livrabilul 3 (L11):** set de date de generații + rețea neuronală (PyTorch) care învață regula Game of Life și generalizează: 100% pe grile nevăzute, de altă densitate și de 16 ori mai mari, 512 / 512 vecinătăți posibile corecte. Detalii și rezultate: [`cellab/docs/Livrabilul3/`](cellab/docs/Livrabilul3/Livrabilul%203%20-%20Reteaua%20neuronala.md).
+
 Documentația completă (decizii și explicații pentru fiecare fișier) este în [`cellab/docs/`](cellab/docs/00%20-%20Index.md) și se poate deschide ca vault Obsidian.
 
 ---
@@ -31,7 +33,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 # proiectul
 cd cellab/backend
 uv python install 3.13
-uv sync               # creează .venv și instalează versiunile exacte din uv.lock
+uv sync               # creează .venv și instalează versiunile exacte din uv.lock (inclusiv PyTorch)
 uv run pytest         # toate testele trebuie să treacă
 ```
 
@@ -39,7 +41,11 @@ uv run pytest         # toate testele trebuie să treacă
 
 ## Utilizare
 
-Toate comenzile se rulează din `backend/`:
+Toate comenzile `uv` se rulează din **`cellab/backend/`** (acolo e `pyproject.toml`). Din altă parte, `uv` dă eroarea „No `pyproject.toml` found”.
+
+```bash
+cd cellab/backend
+```
 
 ```bash
 uv run cellab list                           # automate, experimente, simulări salvate
@@ -48,6 +54,9 @@ uv run cellab run glider --save planor       # ... și salvează în results/pla
 uv run cellab resume planor --steps 5        # încarcă simularea și o continuă 5 generații
 uv run cellab run sandpile                   # câmp numeric, exemplul din enunț
 uv run cellab run predator_prey              # agenți
+uv run cellab dataset game_of_life           # Livrabilul 3: setul de date
+uv run cellab learn game_of_life             # Livrabilul 3: antrenare + evaluare (~70 s)
+uv run cellab predict game_of_life --seed 7  # rețeaua vs. simulatorul, pe o grilă nouă
 ```
 
 În terminal: `.` = prima stare, `#` = a doua, `*` = a treia, sau simbolurile alese de automat (`"symbols"`); legenda și numărul de celule din fiecare stare se afișează la rulare.
@@ -135,7 +144,8 @@ cellab/
 └── backend/
     ├── automata/              automatele (JSON)
     ├── experiments/           experimentele (JSON)
-    ├── results/               simulările salvate (nu se pun pe GitHub)
+    ├── datasets/              setul de date pentru rețeaua neuronală
+    ├── results/               simulările salvate și rapoartele rețelei (nu se pun pe GitHub)
     ├── src/cellab/
     │   ├── formula.py         limbajul de formule (verificat, fără eval)
     │   ├── grid.py            grile de stări / numere și scrierea lor ca text
@@ -146,12 +156,14 @@ cellab/
     │   ├── world.py           lumea oricărui automat: text, afișare, salvare
     │   ├── experiment.py      parametri, stare inițială, simulare
     │   ├── storage.py         salvare / încărcare
+    │   ├── dataset.py         Livrabilul 3: setul de date (generația t -> t + 1)
+    │   ├── learn.py           Livrabilul 3: rețelele neuronale, antrenare, evaluare
     │   └── cli.py             comenzile din terminal
     ├── tests/
     ├── pyproject.toml
     └── uv.lock
 ```
 
-**Tehnologii:** Python 3.13, NumPy, Pydantic, pytest, Ruff, uv.
+**Tehnologii:** Python 3.13, NumPy, Pydantic, PyTorch, pytest, Ruff, uv.
 
 **Interacțiuni cu asistenți AI:** salvate în `docs/agent-logs/`.

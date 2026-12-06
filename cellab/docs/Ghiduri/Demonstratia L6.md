@@ -3,7 +3,7 @@ tags: [cellab, ghid, prezentare]
 ---
 # Demonstrația L6
 
-Scenariu de aproximativ 7 minute. Toate comenzile se rulează din `backend/`.
+Scenariu de aproximativ 7 minute. Toate comenzile se rulează din `cellab/backend/` (`cd cellab/backend`).
 
 ## 1. Ideea (fără cod)
 > „Cele 15 exemple din enunț se grupează în 4 automate generale: reguli locale, tabel 1D, câmpuri numerice și agenți. Toate patru sunt implementate, iar fiecare dintre cele 15 exemple e doar un fișier JSON.”

@@ -4,7 +4,7 @@ fisier: backend/tests/
 ---
 # Teste
 
-`uv run pytest` (din `backend/`): **200 de teste**.
+`uv run pytest` (din `cellab/backend/`): **214 teste**.
 
 | Fișier | Nr. | Ce verifică |
 |---|---|---|
@@ -15,6 +15,8 @@ fisier: backend/tests/
 | `test_formula.py` | 18 | aritmetică, comparații ca 1 / 0, logică, funcții, matrici; **construcții periculoase respinse** (`__import__`, atribute, `lambda`) |
 | `test_experiment.py` | 46 | fiecare experiment din `experiments/` rulează; numărul de generații; `store_intermediate`; continuarea în etape; starea aleatoare (probabilitate, seed, 1D, agenți); `uniform` la câmpuri; simbolurile automatului; validarea parametrilor |
 | `test_storage.py` | 18 | salvare = încărcare; **reluarea după salvare continuă identic, pentru toate automatele generale, inclusiv cele stocastice**; agenții cu atributele lor; câmpurile ca numere; fișier lipsă / modificat greșit |
+| `test_dataset.py` | 5 | perechile din setul de date = generația următoare din simulator; același seed = același set; 3 stări; salvare / încărcare; doar automate `rule` |
+| `test_learn.py` | 9 | experimentul rețelei neuronale în varianta scurtă: CNN-ul învață regula (512 / 512 vecinătăți, grile de altă dimensiune); MLP-ul nu se aplică pe altă dimensiune; raportul se scrie; metricile; margine `fixed` și 3 stări; comanda `predict` (fără greșeli cu rețeaua antrenată, `X` la o rețea neantrenată, mesaj clar dacă lipsește rețeaua) |
 | `test_cli.py` | 5 | `list`, `run`, `run --save` + `resume`, eroare fără crash, mesaje de validare scurte |
 
 ## Principii

@@ -1,10 +1,13 @@
 ---
 tags: [cellab, index]
 ---
-# CelLab: documentație (Livrabilul 2)
+# CelLab: documentație
 
 > [!info] Pe scurt
 > Cele 15 automate din enunț se reduc la **4 automate generale**: *reguli locale*, *tabel 1D*, *câmpuri numerice* și *agenți*. Toate patru sunt implementate, iar **toate cele 15 exemple** (plus Game of Life) rulează, fiecare descris **doar în JSON**, fără cod nou. Vezi [[Clasificarea automatelor]].
+
+> [!info] Livrabilul 3 (rețeaua neuronală)
+> [[Livrabilul 3 - Reteaua neuronala]]: setul de date, modelele, rezultatele și dovezile de generalizare. Raportul generat: [[Raport Game of Life]].
 
 ## Cerințele L6 → unde sunt acoperite
 | Cerința din enunț | Rezolvare | Dovada |
@@ -14,7 +17,7 @@ tags: [cellab, index]
 | **Parametrii experimentului** | generații, stare inițială, păstrarea generațiilor intermediare: [[experiment.py]], [[Experimente JSON]] | `test_experiment.py` |
 | **Salvarea și recuperarea stării** | [[storage.py]] | `test_reluare_identica_pentru_orice_automat` |
 | **Citește generația curentă, aplică regulile, produce generația nouă** | [[engines.py]], [[neighbors.py]], [[agents.py]] | `test_engines.py`, `test_fields.py`, `test_agents.py` |
-| **Testat pe 2–3 automate** | 4 automate generale, 19 automate concrete (toate cele 15 din enunț) | [[Teste]] (200 de teste) |
+| **Testat pe 2–3 automate** | 4 automate generale, 19 automate concrete (toate cele 15 din enunț) | [[Teste]] (214 teste) |
 
 ## Pași
 1. [[Pas 0 - Instalare]]
